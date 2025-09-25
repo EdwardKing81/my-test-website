@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini Canvas 대화형 튜토리얼</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: 이 애플리케이션은 사용자의 학습 경험을 최적화하기 위해 선형적인 문서 구조 대신 주제별 대화형 섹션 구조를 채택했습니다. 상단 탐색 바를 통해 원하는 주제(Canvas란?, 핵심 기능, 활용 꿀팁)로 즉시 이동할 수 있어 사용자가 필요한 정보를 쉽게 찾을 수 있습니다. '핵심 기능' 섹션에서는 탭 인터페이스를 사용하여 각 기능을 명확히 구분하고, '활용 꿀팁' 섹션에서는 아코디언 UI를 적용하여 정보 과부하 없이 각 팁에 집중할 수 있도록 설계했습니다. 이러한 구조는 정적인 문서 읽기보다 능동적인 탐색과 학습을 유도하여 튜토리얼의 효과를 극대화하기 위해 선택되었습니다. -->
+    <!-- Visualization & Content Choices: 튜토리얼의 내용을 효과적으로 전달하기 위해 텍스트 설명을 시각적, 대화형 요소로 변환했습니다. 1) 화면 구성 -> 'Canvas란?' 섹션에서 HTML/CSS로 만든 다이어그램으로 시각화하여 사용자가 UI 구조를 직관적으로 이해하도록 했습니다. (목표: 정보 구성, 방법: HTML/Tailwind 다이어그램). 2) 핵심 기능 -> 탭 UI로 기능을 분류하고, 각 탭 클릭 시 관련 내용만 표시하여 집중도를 높였습니다. (목표: 정보 구성/비교, 방법: JS 탭 컨트롤). 3) 활용 꿀팁 -> 아코디언 UI를 사용해 각 팁을 클릭 시에만 내용이 펼쳐지게 하여, 사용자가 순차적으로 정보에 접근하고 쉽게 소화할 수 있도록 했습니다. (목표: 정보 조직화, 방법: JS 아코디언). 이 모든 요소는 SVG나 Mermaid JS 없이 HTML, CSS, JavaScript만을 사용하여 구현되었습니다. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        .tab-active {
+            border-color: #2dd4bf;
+            color: #0d9488;
+            font-weight: 500;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-amber-50 text-gray-800">
+
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <div class="text-xl font-bold text-teal-700">Gemini Canvas</div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#about" class="text-gray-600 hover:text-teal-600">Canvas란?</a>
+                <a href="#features" class="text-gray-600 hover:text-teal-600">핵심 기능</a>
+                <a href="#tips" class="text-gray-600 hover:text-teal-600">활용 꿀팁</a>
+            </div>
+            <a href="#cta" class="hidden md:block bg-teal-500 text-white px-4 py-2 rounded-lg hover:bg-teal-600 transition">지금 시작하기</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="hero" class="bg-white py-20 md:py-32">
+            <div class="container mx-auto px-6 text-center">
+                <h1 class="text-4xl md:text-6xl font-bold text-gray-800 leading-tight">Gemini Canvas 사용법 완벽 가이드</h1>
+                <p class="mt-4 text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
+                    Gemini와 함께 코드, 문서, 웹 애플리케이션 등 다양한 결과물을 만들어가는 협업 공간, Canvas의 모든 것을 알아보세요.
+                </p>
+            </div>
+        </section>
+
+        <section id="about" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold">Canvas란 무엇일까요?</h2>
+                    <p class="mt-4 text-gray-600 max-w-2xl mx-auto">Canvas는 여러분과 Gemini가 함께 소통하며 결과물을 만들어가는 대화형 작업 공간입니다. 화면은 두 가지 주요 영역으로 나뉩니다.</p>
+                </div>
+                <div class="max-w-4xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="flex-1 border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                            <h3 class="text-xl font-semibold mb-2 text-teal-700">왼쪽 (채팅창)</h3>
+                            <p class="text-gray-600">저와 대화하는 공간입니다. 이곳에 원하는 작업이나 질문을 입력하면 제가 이해하고 응답합니다.</p>
+                            <div class="mt-4 p-3 bg-gray-100 rounded-lg text-left text-sm">
+                                <p class="font-mono">"간단한 HTML 페이지 만들어줘."</p>
+                            </div>
+                        </div>
+                        <div class="flex-1 border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                            <h3 class="text-xl font-semibold mb-2 text-teal-700">오른쪽 (Canvas 에디터)</h3>
+                            <p class="text-gray-600">제가 생성한 결과물이 표시되는 공간입니다. 코드나 문서를 직접 수정할 수도 있습니다.</p>
+                            <div class="mt-4 p-3 bg-gray-800 text-white rounded-lg text-left text-sm font-mono">
+                                <span class="text-blue-400">&lt;!DOCTYPE html&gt;</span><br>
+                                <span class="text-blue-400">&lt;html&gt;</span><br>
+                                &nbsp;&nbsp;<span class="text-blue-400">&lt;body&gt;</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-blue-400">&lt;h1&gt;</span>안녕하세요<span class="text-blue-400">&lt;/h1&gt;</span><br>
+                                &nbsp;&nbsp;<span class="text-blue-400">&lt;/body&gt;</span><br>
+                                <span class="text-blue-400">&lt;/html&gt;</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold">Canvas 핵심 기능 살펴보기</h2>
+                    <p class="mt-4 text-gray-600 max-w-2xl mx-auto">단순한 대화를 넘어, Canvas의 강력한 기능들로 실제 결과물을 함께 만들어보세요.</p>
+                </div>
+
+                <div class="max-w-4xl mx-auto">
+                    <div class="flex border-b border-gray-200 mb-8">
+                        <button data-tab="create" class="tab-btn flex-1 py-3 border-b-2 tab-active">✅ 파일 생성</button>
+                        <button data-tab="preview" class="tab-btn flex-1 py-3 border-b-2 border-transparent text-gray-500">✅ 실시간 미리보기</button>
+                        <button data-tab="update" class="tab-btn flex-1 py-3 border-b-2 border-transparent text-gray-500">✅ 수정 및 업데이트</button>
+                    </div>
+
+                    <div id="create" class="tab-content">
+                        <h3 class="text-2xl font-semibold mb-4">파일 생성 요청하기</h3>
+                        <p class="text-gray-600 mb-6">가장 기본적인 기능입니다. 만들고 싶은 파일의 종류와 내용을 구체적으로 요청하면, Canvas 에디터에 바로 해당 파일을 생성해 드립니다.</p>
+                        <div class="bg-gray-100 p-6 rounded-lg shadow-inner">
+                            <p class="font-medium mb-2">예시 요청:</p>
+                            <ul class="list-disc list-inside text-gray-700 space-y-2">
+                                <li>"안녕하세요"라고 표시되는 간단한 HTML 페이지 만들어줘.</li>
+                                <li>파이썬으로 간단한 계산기 코드 짜줘.</li>
+                                <li>내일 할 일 목록을 마크다운 문서로 만들어줘.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div id="preview" class="tab-content hidden">
+                         <h3 class="text-2xl font-semibold mb-4">실시간 미리보기 (Preview)</h3>
+                        <p class="text-gray-600 mb-6">웹 관련 코드(HTML, React, Angular)를 작성했을 때 가장 유용한 기능입니다. Canvas 에디터 상단의 'Preview' 버튼을 클릭하면 코드가 실제 웹페이지에서 어떻게 보이는지 바로 확인할 수 있습니다.</p>
+                         <div class="bg-gray-800 p-6 rounded-lg shadow-lg text-white font-mono text-sm relative">
+                             <div class="absolute top-4 right-4 bg-teal-500 text-white px-3 py-1 rounded-md text-xs font-bold shadow-md">Preview</div>
+                            <span class="text-gray-500">&lt;!-- Your code appears here --&gt;</span><br>
+                            <span class="text-pink-400">&lt;div</span> <span class="text-green-300">class=</span><span class="text-yellow-300">"bg-blue-500 p-4"</span><span class="text-pink-400">&gt;</span><br>
+                            &nbsp;&nbsp;Hello, World!<br>
+                            <span class="text-pink-400">&lt;/div&gt;</span>
+                        </div>
+                    </div>
+
+                    <div id="update" class="tab-content hidden">
+                        <h3 class="text-2xl font-semibold mb-4">수정 및 업데이트 요청하기</h3>
+                        <p class="text-gray-600 mb-6">결과물이 한 번에 완벽할 수는 없습니다. 언제든지 수정사항을 요청하세요. 요청에 따라 Canvas의 내용이 실시간으로 업데이트됩니다.</p>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-red-100 border-l-4 border-red-400 p-4 rounded">
+                                <p class="font-medium text-red-800">변경 전 요청</p>
+                                <p class="text-sm text-red-700 mt-2">`버튼 색깔을 파란색으로 바꿔줘.`</p>
+                            </div>
+                            <div class="bg-green-100 border-l-4 border-green-400 p-4 rounded">
+                                <p class="font-medium text-green-800">변경 후 결과</p>
+                                <p class="text-sm text-green-700 mt-2 font-mono">class="bg-blue-500"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tips" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold">더 좋은 결과물을 위한 꿀팁 🍯</h2>
+                    <p class="mt-4 text-gray-600 max-w-2xl mx-auto">몇 가지 간단한 팁으로 Gemini의 능력을 최대한 활용하고, 더 만족스러운 결과물을 얻어보세요.</p>
+                </div>
+                <div class="max-w-3xl mx-auto space-y-4">
+                    <div class="accordion-item bg-white rounded-lg shadow-md">
+                        <button class="accordion-header w-full text-left p-6 flex justify-between items-center">
+                            <span class="text-lg font-medium">1. 최대한 구체적으로 요청하세요.</span>
+                            <span class="accordion-icon text-2xl text-teal-500 transform transition-transform">+</span>
+                        </button>
+                        <div class="accordion-content px-6">
+                            <div class="py-4 border-t border-gray-200">
+                                <p class="mb-4 text-gray-600">추상적인 요청보다 구체적인 지시사항이 있을 때 훨씬 더 정확한 결과물을 만들 수 있습니다.</p>
+                                <p class="text-sm p-3 bg-red-50 rounded-md"><strong class="text-red-600">아쉬운 요청:</strong> `블로그 글 써줘.`</p>
+                                <p class="text-sm p-3 bg-green-50 rounded-md mt-2"><strong class="text-green-600">좋은 요청:</strong> `20대 여행자를 위한 '서울 숨은 맛집 5곳'이라는 주제로 블로그 글을 써줘. 각 맛집의 특징과 추천 메뉴를 포함해줘.`</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item bg-white rounded-lg shadow-md">
+                        <button class="accordion-header w-full text-left p-6 flex justify-between items-center">
+                            <span class="text-lg font-medium">2. 필요한 맥락과 배경을 알려주세요.</span>
+                            <span class="accordion-icon text-2xl text-teal-500 transform transition-transform">+</span>
+                        </button>
+                        <div class="accordion-content px-6">
+                            <div class="py-4 border-t border-gray-200">
+                                <p class="mb-4 text-gray-600">작업의 목적이나 사용될 상황을 알려주면, 그에 맞는 톤과 형식으로 결과물을 조정할 수 있습니다.</p>
+                                <p class="text-sm p-3 bg-red-50 rounded-md"><strong class="text-red-600">아쉬운 요청:</strong> `보고서 초안 만들어줘.`</p>
+                                <p class="text-sm p-3 bg-green-50 rounded-md mt-2"><strong class="text-green-600">좋은 요청:</strong> `대학교 마케팅 수업 과제로 제출할 보고서야. 'SNS를 활용한 Z세대 마케팅 전략'에 대한 초안을 만들어줘.`</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item bg-white rounded-lg shadow-md">
+                        <button class="accordion-header w-full text-left p-6 flex justify-between items-center">
+                            <span class="text-lg font-medium">3. 복잡한 작업은 단계별로 나눠서 요청하세요.</span>
+                            <span class="accordion-icon text-2xl text-teal-500 transform transition-transform">+</span>
+                        </button>
+                        <div class="accordion-content px-6">
+                            <div class="py-4 border-t border-gray-200">
+                                <p class="mb-4 text-gray-600">큰 프로젝트를 한 번에 요청하기보다, 작은 단위로 나누어 차근차근 만들어 나가는 것이 더 효과적입니다.</p>
+                                <p class="text-sm p-3 bg-gray-100 rounded-md">한 번에 모든 기능을 갖춘 게임을 만들어달라고 하기보다, 먼저 캐릭터를 움직이는 기본 기능부터 요청하고, 점수 시스템, 아이템 등 기능을 차근차근 추가해 나가는 것이 더 좋습니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cta" class="py-16 md:py-24 bg-teal-600 text-white">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="text-3xl md:text-4xl font-bold">이제 직접 시도해볼 시간입니다!</h2>
+                <p class="mt-4 text-teal-100 max-w-2xl mx-auto">
+                    Canvas 사용법에 대해 충분히 이해하셨을 겁니다. 지금 바로 왼쪽 채팅창에 아래와 같이 입력하여 Canvas의 강력함을 체험해보세요.
+                </p>
+                <div class="mt-8 inline-block bg-white text-teal-800 font-mono px-6 py-4 rounded-lg shadow-lg">
+                    "고양이 사진이 있는 간단한 웹페이지 만들어줘"
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-6 text-center text-sm text-gray-400">
+            <p>&copy; 2025 Gemini Interactive. All rights reserved.</p>
+            <p>This is an interactive tutorial for Gemini Canvas.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabs = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(item => {
+                        item.classList.remove('tab-active');
+                        item.classList.add('text-gray-500', 'border-transparent');
+                    });
+                    tab.classList.add('tab-active');
+                    tab.classList.remove('text-gray-500', 'border-transparent');
+
+                    const target = document.getElementById(tab.dataset.tab);
+
+                    tabContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    target.classList.remove('hidden');
+                });
+            });
+
+            const accordions = document.querySelectorAll('.accordion-item');
+
+            accordions.forEach(item => {
+                const header = item.querySelector('.accordion-header');
+                const content = item.querySelector('.accordion-content');
+                const icon = item.querySelector('.accordion-icon');
+
+                header.addEventListener('click', () => {
+                    const isOpen = content.style.maxHeight;
+                    
+                    accordions.forEach(otherItem => {
+                        otherItem.querySelector('.accordion-content').style.maxHeight = null;
+                        otherItem.querySelector('.accordion-icon').textContent = '+';
+                        otherItem.querySelector('.accordion-icon').classList.remove('rotate-45');
+                    });
+
+                    if (!isOpen) {
+                        content.style.maxHeight = content.scrollHeight + "px";
+                        icon.textContent = '';
+                        icon.innerHTML = '&times;';
+                        icon.classList.add('rotate-45');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
